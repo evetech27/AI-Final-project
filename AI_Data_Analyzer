@@ -65,10 +65,33 @@ def train_ai_model(df):
 
 # --- MAIN EXECUTION BLOCK ---
 if __name__ == "__main__":
-    try:
         data = load_and_analyze()
-        train_ai_model(data)
-    except FileNotFoundError:
-        print("Error: 'student_data.csv' not found. Please ensure the file is in the same folder.")
-    except Exception as e:
-        print(f"An unexpected error occurred: {e}")
+def train_ai_model(df):
+    """
+    Phase 2: Machine Learning Model (Linear Regression)
+    """
+    # Preparing data
+    X = df[['Hours_Studied']]
+    y = df['Exam_Score']
+    
+    # Split into Training (80%) and Testing (20%)
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+    
+    # Initialize and Train
+    model = LinearRegression()
+    model.fit(X_train, y_train)
+    
+    # Predictions and Evaluation
+    predictions = model.predict(X_test)
+    mse = mean_squared_error(y_test, predictions)
+    
+    print("\n--- AI Model Results ---")
+    print(f"Mean Squared Error: {mse:.2f}")
+    
+    # Final Graph: The Red Line
+    plt.figure(figsize=(8,5))
+    plt.scatter(X, y, color='green', label='Actual Data')
+    plt.plot(X, model.predict(X), color='red', linewidth=2, label='AI Prediction Line')
+    plt.title('AI Prediction: Best Fit Line')
+    plt.legend()
+    plt.show()
