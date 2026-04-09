@@ -1,0 +1,74 @@
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error
+
+def load_and_analyze():
+    """
+    Phase 1: Load and Analyze Dataset
+    """
+    # Load the CSV you created
+    df = pd.read_csv('student_data.csv')
+    
+    print("--- Dataset Overview ---")
+    print(df.head())
+    
+    print("\n--- Simple Statistics ---")
+    print(df.describe())
+    
+    # Visual 1: Raw Data Scatter Plot
+    plt.figure(figsize=(8,5))
+    plt.scatter(df['Hours_Studied'], df['Exam_Score'], color='green', label='Actual Data')
+    plt.title('Impact of Study Hours on Exam Scores')
+    plt.xlabel('Hours Studied')
+    plt.ylabel('Exam Score (%)')
+    plt.legend()
+    plt.grid(True)
+    plt.show() # NOTE: Close this window to see the AI Model results!
+    
+    return df
+
+def train_ai_model(df):
+    """
+    Phase 2: Machine Learning (Linear Regression)
+    """
+    # 1. Prepare Data
+    X = df[['Hours_Studied']] # Features (Needs to be 2D)
+    y = df['Exam_Score']      # Target
+    
+    # 2. Split Data (80% Train, 20% Test)
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+    
+    # 3. Train Model
+    model = LinearRegression()
+    model.fit(X_train, y_train)
+    
+    # 4. Make Predictions and Evaluate
+    predictions = model.predict(X_test)
+    mse = mean_squared_error(y_test, predictions)
+    
+    print("\n--- AI Model Evaluation ---")
+    print(f"Mean Squared Error (MSE): {mse:.2f}")
+    
+    # Visual 2: AI Prediction Line
+    plt.figure(figsize=(8,5))
+    plt.scatter(X, y, color='green', label='Actual Data')
+    plt.plot(X, model.predict(X), color='red', linewidth=2, label='AI Best Fit Line')
+    plt.title('AI Prediction: Linear Regression Analysis')
+    plt.xlabel('Hours Studied')
+    plt.ylabel('Exam Score (%)')
+    plt.legend()
+    plt.grid(True)
+    plt.show()
+
+# --- MAIN EXECUTION BLOCK ---
+if __name__ == "__main__":
+    try:
+        data = load_and_analyze()
+        train_ai_model(data)
+    except FileNotFoundError:
+        print("Error: 'student_data.csv' not found. Please ensure the file is in the same folder.")
+    except Exception as e:
+        print(f"An unexpected error occurred: {e}")
